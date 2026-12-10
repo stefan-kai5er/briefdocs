@@ -2,6 +2,7 @@
   "name": "briefdocs",
   "type": "module",
   "version": "0.0.1",
+  "private": true,
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -13,7 +14,9 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "models": "./scripts/build-models.sh",
-    "deploy": "bun run build && wrangler pages deploy ./dist --branch=master"
+    "deploy": "bun run build && wrangler pages deploy ./dist --branch=master",
+    "models:check": "bun run models && git diff --exit-code -- public/models",
+    "gate": "git diff --check HEAD && bun run format:check && bun run lint && bun run models:check && bun run build"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",
@@ -48,6 +51,7 @@
     "typescript-eslint": "^8.75.0",
     "wrangler": "^4.172.1"
   },
+  "packageManager": "bun@1.4.5",
   "overrides": {
     "@gltf-transform/core": "4.5.0",
     "@gltf-transform/extensions": "4.5.0",
