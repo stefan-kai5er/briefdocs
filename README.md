@@ -67,19 +67,21 @@ Wenn du das Projekt lokal bei dir laufen lassen möchtest:
    bun dev
    ```
 
-Das Projekt ist nun unter `http://localhost:4321` erreichbar.
+Das Projekt ist nun unter `http://localhost:4321` erreichbar. Vor einem Pull Request läuft `bun run gate` durch; dieselben Prüfungen laufen auch in der CI.
 
 ### Nützliche Befehle
 
-| Befehl           | Wirkung                                          |
-| ---------------- | ------------------------------------------------ |
-| `bun dev`        | Entwicklungsserver                               |
-| `bun run build`  | Typcheck, Build und Prüfung aller internen Links |
-| `bun run check`  | Nur der Typcheck                                 |
-| `bun run format` | Code mit Prettier formatieren                    |
-| `bun run lint`   | Code mit ESLint auf Fehler prüfen                |
-| `bun run models` | 3D-Modelle neu komprimieren (siehe unten)        |
-| `bun run deploy` | Manuell auf Cloudflare Pages veröffentlichen     |
+| Befehl                 | Wirkung                                          |
+| ---------------------- | ------------------------------------------------ |
+| `bun run gate`         | Alle Prüfungen auf einmal, wie in der CI         |
+| `bun dev`              | Entwicklungsserver                               |
+| `bun run build`        | Typcheck, Build und Prüfung aller internen Links |
+| `bun run check`        | Nur der Typcheck                                 |
+| `bun run format`       | Code mit Prettier formatieren                    |
+| `bun run lint`         | Code mit ESLint auf Fehler prüfen                |
+| `bun run models:check` | Prüfen, ob `public/models/` zu den Quellen passt |
+| `bun run models`       | 3D-Modelle neu komprimieren (siehe unten)        |
+| `bun run deploy`       | Manuell auf Cloudflare Pages veröffentlichen     |
 
 ### Veröffentlichen
 
