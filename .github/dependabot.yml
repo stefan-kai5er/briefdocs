@@ -3,6 +3,8 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    commit-message:
+      prefix: "ci"
     schedule:
       interval: monthly
     groups:
@@ -11,6 +13,8 @@ updates:
 
   - package-ecosystem: bun
     directory: /
+    commit-message:
+      prefix: "build"
     schedule:
       interval: monthly
     groups:
