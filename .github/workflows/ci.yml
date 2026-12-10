@@ -2,99 +2,91 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches:
+      - master
   pull_request:
+  workflow_dispatch:
 
-# Der Workflow liest nur den Code. Das Veröffentlichen läuft über das
-# Cloudflare-Token, nicht über das GITHUB_TOKEN.
+# Publishing uses the Cloudflare token, not the GITHUB_TOKEN.
 permissions:
   contents: read
 
-# Ein neuer Push auf einen Pull Request bricht dessen laufenden Build ab.
-# Läufe auf master laufen immer zu Ende.
+# A new push to a pull request cancels its running build. Runs on master
+# always finish.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  BUN_VERSION: "1.4.4"
-
 jobs:
-  build:
+  gate:
+    name: Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Starlight liest „Zuletzt aktualisiert" per git log aus jeder
-          # Datei. Ein flacher Klon gäbe allen Seiten das Datum des
-          # letzten Commits.
+          # Starlight reads "last updated" from git log for every file. A
+          # shallow clone would give all pages the date of the last commit.
           fetch-depth: 0
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Set up bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
-      - name: Abhängigkeiten installieren
+      - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Formatierung prüfen
-        run: bun run format:check
+      # The same command as locally (see AGENTS.md). It also checks that
+      # public/models matches assets/models-src and that internal links work.
+      - name: Run the gate
+        run: bun run gate
 
-      - name: Linting
-        run: bun run lint
-
-      - name: Modelle sind aktuell
-        # public/models/ wird aus assets/models-src/ erzeugt und mit
-        # eingecheckt. Schlägt fehl, wenn jemand nur eine Seite ändert.
-        run: |
-          bun run models
-          git diff --exit-code -- public/models
-
-      - name: Typen prüfen und bauen
-        # Der Build enthält starlight-links-validator: tote interne
-        # Links lassen den Job fehlschlagen.
-        run: bun run build
-
-      - name: Build für den Deploy-Job aufbewahren
+      - name: Keep the build for the deploy job
         if: github.event_name == 'push'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist
           path: dist
-          # public/_headers muss mit ins Artefakt.
+          # public/_headers must be part of the artifact.
           include-hidden-files: true
           retention-days: 1
 
   deploy:
-    # Nur nach einem Merge auf master, und nur wenn der Build-Job grün ist.
-    # Pull Requests werden gebaut, aber nie veröffentlicht.
+    name: Deploy
+    # Only after a push to master, and only when the gate is green. Pull
+    # requests are built but never published.
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: build
+    needs: gate
     runs-on: ubuntu-latest
-    # Zwei schnell aufeinanderfolgende Merges werden nacheinander
-    # ausgerollt, nicht gleichzeitig.
+    timeout-minutes: 15
+    # Two merges in quick succession roll out one after the other.
     concurrency:
       group: deploy
       cancel-in-progress: false
     steps:
-      # Nur für wrangler.jsonc und bun.lock -- gebaut wird hier nicht mehr.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Only for wrangler.jsonc and bun.lock; nothing is built here.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Set up bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
-      - name: Abhängigkeiten installieren
+      - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build aus dem Build-Job holen
+      - name: Fetch the build from the gate job
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist
           path: dist
 
-      - name: Auf Cloudflare Pages veröffentlichen
-        # Projektname kommt aus wrangler.jsonc, die Version aus bun.lock.
+      - name: Publish to Cloudflare Pages
+        # The project name comes from wrangler.jsonc, the version from bun.lock.
         run: bunx wrangler pages deploy ./dist --branch=master
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
