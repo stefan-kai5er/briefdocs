@@ -8,4 +8,6 @@ const { isPageWithTopic } = Astro.locals.starlightSidebarTopics;
 
 {hasSidebar && isPageWithTopic && <Topics />}
 
-<Default><slot /></Default>
+<Default>
+  <slot />
+</Default>
