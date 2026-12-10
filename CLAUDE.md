@@ -1,0 +1,6 @@
+# Project instructions
+
+The project instructions live in `AGENTS.md`, imported here so Claude Code
+loads them automatically. Edit `AGENTS.md`, not this file.
+
+@AGENTS.md
