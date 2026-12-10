@@ -12,4 +12,4 @@
 - [ ] Die Ansprache ist die Du-Form.
 - [ ] Die Commit-Nachrichten nutzen ein Bereichs-Präfix (`viewer:`, `3d-druck:`, …),
       siehe [README](https://github.com/stefan-kai5er/briefdocs/blob/master/README.md#commit-nachrichten).
-- [ ] `bun run build` läuft lokal durch.
+- [ ] `bun run gate` läuft lokal durch.
