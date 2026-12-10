@@ -1,0 +1,42 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dependencies:
+        patterns: ["*"]
+    ignore:
+      # Held back on purpose, see "Project rules" in AGENTS.md.
+      - dependency-name: "@gltf-transform/*"
+      - dependency-name: "starlight-links-validator"
+      # Held at the current major. For 0.x packages (marked) a minor release
+      # is the breaking step, so minors are ignored too.
+      - dependency-name: "astro"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@astrojs/starlight" # 0.x
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@astrojs/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "starlight-sidebar-topics" # 0.x
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "sharp" # 0.x
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "three" # 0.x
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/three" # 0.x
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Pinned to an exact beta as a workaround, see "Project rules".
+      - dependency-name: "@emnapi/runtime"
